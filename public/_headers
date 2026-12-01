@@ -1,0 +1,3 @@
+# Tell phones to always check for a newer version of the app's files.
+/*
+  Cache-Control: no-cache

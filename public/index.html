@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Inventory">
+  <title>Inventory</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/style.css?v=15">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="screen" hidden>
+    <div class="login-card">
+      <img src="/icon.svg" alt="" class="login-icon">
+      <h1>Inventory</h1>
+      <p class="muted">Enter the app password you set during setup.</p>
+      <form id="login-form">
+        <input id="password" type="password" autocomplete="current-password" placeholder="App password" required>
+        <button type="submit" class="btn primary wide">Sign in</button>
+        <p id="login-error" class="error" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <section id="main" class="screen" hidden>
+    <header class="topbar">
+      <div class="title-wrap">
+        <span class="eyebrow">Inventory</span>
+        <h1 id="loc-name">Inventory</h1>
+        <select id="loc-select" aria-label="Location" hidden></select>
+        <span id="sync-status" class="muted small"></span>
+      </div>
+      <div class="top-actions">
+        <button id="refresh-btn" class="icon-btn" aria-label="Refresh">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="ptr" class="ptr" aria-live="polite"></div>
+
+    <div class="stats" role="tablist" aria-label="Filter">
+      <button class="stat active" data-filter="all"><span class="stat-num" id="stat-all">0</span><span class="stat-label">Products</span></button>
+      <button class="stat stat-restock" data-filter="restock"><span class="stat-num" id="stat-restock">0</span><span class="stat-label">Restock</span></button>
+      <button class="stat stat-reorder" data-filter="reorder"><span class="stat-num" id="stat-reorder">0</span><span class="stat-label">Reorder</span></button>
+      <button class="stat stat-ordered" data-filter="ordered"><span class="stat-num" id="stat-ordered">0</span><span class="stat-label">Ordered</span></button>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search name, SKU or barcode" autocomplete="off">
+      </div>
+      <div id="cat-chips" class="cat-chips" aria-label="Categories"></div>
+    </div>
+
+    <p id="list-count" class="muted small list-count"></p>
+    <ul id="item-list" class="item-list"></ul>
+    <p id="empty" class="muted empty" hidden>No items match.</p>
+  </section>
+
+  <!-- Item sheet -->
+  <div id="item-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <div class="sheet-handle"></div>
+      <h2 id="sheet-name"></h2>
+      <p id="sheet-meta" class="muted small"></p>
+      <p id="sheet-status" class="sheet-status" hidden></p>
+
+      <div class="block">
+        <label class="label" for="stock-input">On shelf <span class="label-note">(Clover)</span></label>
+        <div class="stepper">
+          <button class="step-btn" data-step="-1" aria-label="Minus 1">−</button>
+          <input id="stock-input" type="number" inputmode="decimal" step="any">
+          <button class="step-btn" data-step="1" aria-label="Plus 1">+</button>
+        </div>
+        <p id="stock-change" class="muted small center"></p>
+        <button id="save-stock" class="btn primary wide" disabled>Save to Clover</button>
+      </div>
+
+      <div class="block">
+        <label class="label">In the back</label>
+        <div class="back-row">
+          <button class="step-btn" id="back-minus" aria-label="One less box">−</button>
+          <div class="back-count"><span id="back-boxes">0</span><span id="back-detail" class="muted small"></span></div>
+          <button class="step-btn" id="back-plus" aria-label="One more box">+</button>
+        </div>
+        <button id="move-box" class="btn wide">Move 1 box to shelf</button>
+        <p id="total-line" class="muted small center"></p>
+      </div>
+
+      <div class="block">
+        <label class="label" for="order-qty">Order</label>
+        <div id="order-none" class="order-part">
+          <p class="muted small">Mark this item as ordered so nobody orders it twice.</p>
+          <div class="row">
+            <input id="order-qty" type="number" inputmode="numeric" min="1" step="1" placeholder="Qty (optional)">
+            <button id="order-btn" class="btn">Mark ordered</button>
+          </div>
+        </div>
+        <div id="order-open" class="order-part" hidden>
+          <p id="order-info" class="order-info"></p>
+          <button id="order-receive" class="btn primary wide"></button>
+          <button id="order-cancel" class="btn ghost wide">Cancel order</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <label class="label">Levels</label>
+        <div class="levels">
+          <label>Restock at<input id="lv-restockAt" type="number" inputmode="numeric" min="0" step="1"></label>
+          <label>Reorder at<input id="lv-reorderAt" type="number" inputmode="numeric" min="0" step="1"></label>
+          <label>Per box<input id="lv-boxSize" type="number" inputmode="numeric" min="1" step="1"></label>
+        </div>
+        <p id="levels-note" class="muted small"></p>
+        <button id="lv-save-item" class="btn wide">Save levels</button>
+        <button id="lv-reset" class="btn ghost wide" hidden>Reset to default levels</button>
+      </div>
+
+      <div class="block ignore-block">
+        <p id="ignore-note" class="muted small"></p>
+        <button id="ignore-btn" class="btn wide"></button>
+      </div>
+
+      <button class="btn ghost wide sheet-close">Close</button>
+    </div>
+  </div>
+
+  <!-- Settings sheet -->
+  <div id="settings-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle"></div>
+      <h2 id="settings-title">Settings</h2>
+
+      <div class="block">
+        <label class="label">How it works</label>
+        <p class="small"><b>Restock</b>: shelf is at its restock level and there are boxes in the back. Bring out a box.</p>
+        <p class="small"><b>Reorder</b>: shelf is at its reorder level and nothing is in the back. Time to buy more. You get a phone alert for these.</p>
+        <p class="muted small">Change levels by tapping any item.</p>
+      </div>
+
+      <div class="block">
+        <label class="label">Phone alerts</label>
+        <p id="alert-status" class="muted small"></p>
+        <div class="row">
+          <button id="test-alert" class="btn">Send test alert</button>
+          <button id="check-now" class="btn">Alert me now</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <label class="label">Not reordering</label>
+        <p id="ignored-count" class="muted small"></p>
+        <button id="show-ignored" class="btn wide">Show these items</button>
+      </div>
+
+      <div class="block">
+        <label class="label">Export</label>
+        <p class="muted small">Download every item as a spreadsheet (CSV): Clover info, shelf and back counts, levels, orders. Good as a backup or to open in Excel or Google Sheets.</p>
+        <button id="export-btn" class="btn wide">Export spreadsheet</button>
+      </div>
+
+      <div class="block">
+        <button id="sign-out" class="btn danger wide">Sign out</button>
+      </div>
+      <button class="btn ghost wide sheet-close">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/rules.js?v=15"></script>
+  <script src="/app.js?v=15"></script>
+</body>
+</html>
