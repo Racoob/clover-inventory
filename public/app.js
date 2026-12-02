@@ -215,6 +215,10 @@
     $(".stat-restock").classList.toggle("alert", restock > 0);
     $(".stat-reorder").classList.toggle("alert", reorder > 0);
     $(".stat-ordered").classList.toggle("has", ordered > 0);
+    const ignoredCount = state.items.filter((i) => state.s.ignored[i.id]).length;
+    $("#stat-ignored").textContent = ignoredCount;
+    // Only shown when something is marked; stays visible while viewing so there's a way back.
+    $("#ignored-bar").hidden = ignoredCount === 0 && state.filter !== "ignored";
 
     const q = state.query.trim().toLowerCase();
     const list = state.items.filter((i) => {
@@ -226,7 +230,7 @@
     if (state.filter === "restock" || state.filter === "reorder") list.sort((a, b) => (a.stock ?? 0) - (b.stock ?? 0));
 
     $("#list-count").textContent = state.filter === "ignored"
-      ? `Not reordering: ${plural(list.length, "item")} (tap a box at the top to go back)`
+      ? `${plural(list.length, "item")} you stopped reordering. To undo one, tap it and choose Reorder this item again. Tap Not reordering again to see everything.`
       : plural(list.length, "item");
     $("#empty").hidden = list.length > 0;
     $("#item-list").innerHTML = list.map((i) => {
@@ -667,8 +671,10 @@
   function setFilter(f) {
     state.filter = f;
     $$(".stat").forEach((x) => x.classList.toggle("active", x.dataset.filter === f));
+    $("#ignored-bar").classList.toggle("active", f === "ignored");
     render();
   }
+  $("#ignored-bar").addEventListener("click", () => setFilter(state.filter === "ignored" ? "all" : "ignored"));
   $("#refresh-btn").addEventListener("click", loadItems);
   $("#settings-btn").addEventListener("click", openSettings);
   $("#loc-select").addEventListener("change", (e) => {

@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=16">
 </head>
 <body>
   <!-- Login -->
@@ -56,6 +56,7 @@
       <button class="stat stat-reorder" data-filter="reorder"><span class="stat-num" id="stat-reorder">0</span><span class="stat-label">Reorder</span></button>
       <button class="stat stat-ordered" data-filter="ordered"><span class="stat-num" id="stat-ordered">0</span><span class="stat-label">Ordered</span></button>
     </div>
+    <button id="ignored-bar" class="ignored-bar" hidden><span>Not reordering</span><span id="stat-ignored" class="ignored-num">0</span></button>
 
     <div class="controls">
       <div class="search-wrap">
@@ -180,7 +181,7 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="/rules.js?v=15"></script>
-  <script src="/app.js?v=15"></script>
+  <script src="/rules.js?v=16"></script>
+  <script src="/app.js?v=16"></script>
 </body>
 </html>

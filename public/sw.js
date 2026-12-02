@@ -2,7 +2,7 @@
 // inventory saved on the phone). Inventory data itself is never cached here.
 // Always tries the network first, skipping the phone's own browser cache, so a
 // new version shows up the next time the app is opened.
-const CACHE = "inventory-v15";
+const CACHE = "inventory-v16";
 const SHELL = ["/", "/style.css", "/app.js", "/rules.js", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

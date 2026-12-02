@@ -194,7 +194,7 @@ Tap ⚙️ → **Send test alert** to make sure notifications reach your phone.
 | Shipment arrived | Tap the item → *In the back* → **+** for each box. (Or **Received** in the Order section to add the ordered amount straight to the shelf) |
 | Mark something as ordered | Tap the item → type how many (optional) → **Mark ordered**. Tap the **Ordered** count to see everything on order |
 | Change the shelf count | Tap the item → − / + (or type the number) → **Save to Clover** |
-| Stop flagging a discontinued item | Tap the item → scroll to the bottom → **Stop reordering this item**. It won't show in Reorder or send alerts (Restock still works if boxes are left in the back). Undo with **Reorder this item again**. See all of them under ⚙️ → *Not reordering* |
+| Stop flagging a discontinued item | Tap the item → scroll to the bottom → **Stop reordering this item**. It won't show in Reorder or send alerts (Restock still works if boxes are left in the back). Undo with **Reorder this item again**. See all of them by tapping **Not reordering** just under the boxes at the top (it only appears once at least one item is marked; tap it again to go back). Also under ⚙️ → *Not reordering* |
 | Change levels or box size | Tap the item → *Levels* → **Save levels** (that item only). **Reset to default levels** undoes it |
 | Back up or open in a spreadsheet | ⚙️ → **Export spreadsheet**. On a phone, choose Save to Files, Mail or AirDrop |
 | Get the newest numbers | Automatic every 2 minutes while the app is open, and whenever you reopen it. Pull down on the list or tap ↻ to refresh right away |
