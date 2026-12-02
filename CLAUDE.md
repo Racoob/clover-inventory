@@ -7,6 +7,12 @@ developer; explain things in plain language and keep changes small and safe.
 Live app: https://clover-inventory.cloudssmokeshop.workers.dev
 Setup/usage guide for the owner: `SETUP.md` (keep it updated when behavior changes).
 
+## Working from two computers
+
+This project is edited from two computers. Always pull the latest from GitHub before
+starting, and always commit and push to the main branch when done. Cloudflare deploys
+automatically from main.
+
 ## How it's built
 
 - **Cloudflare Worker** (`src/worker.js`) serves the app and the `/api/*` routes.
